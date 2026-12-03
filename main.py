@@ -42,6 +42,10 @@ def validate_entry(text: str) -> None:
     # Exactly one word: no whitespace anywhere, no edge whitespace.
     if text != text.strip() or any(ch.isspace() for ch in text):
         raise SystemExit("gate failed: must be exactly one word")
+    # No invisible characters either: zero-width space or BOM would
+    # hide inside the word while looking like one word.
+    if any(ord(ch) in (0x200B, 0xFEFF) for ch in text):
+        raise SystemExit("gate failed: invisible character present")
     if len(text.split()) != 1:
         raise SystemExit("gate failed: must be exactly one word")
 
